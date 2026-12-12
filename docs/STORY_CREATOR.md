@@ -111,7 +111,7 @@ python StoryCreatorGetter.py 6ad3da2d233a762967c9e718 --save-to-mongo
 | `--theme` | _random_ | Fixed theme (a random one is picked per language otherwise) |
 | `--chapters` | `3` | Chapters per story (1-10) |
 | `--sentences-per-chapter` | `8` | Target sentences per chapter (1-100) |
-| `--idea-model` | `gpt-4.1-mini` | OpenAI model used by the idea agent |
+| `--idea-model` | `gpt-6-luna` (low reasoning) | OpenAI model used by the idea agent |
 | `--ai-model` | _server default_ | Model used by the server to write the story |
 | `--no-publish` | `False` | Create a draft instead of publishing |
 | `--idempotency-key` | per week | Base `Idempotency-Key`; the language is appended |

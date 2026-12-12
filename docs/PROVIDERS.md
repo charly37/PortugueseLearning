@@ -11,7 +11,7 @@ be changed.
 | Provider | Used for | Where | Current models | Credential |
 |---|---|---|---|---|
 | [StoryCreator](#storycreator-bilingualstorynet) (`bilingualstory.net`) | Writes the weekly bilingual story | `story_writter/StoryCreatorGetter.py` | Server-side model, selectable per request (see below) | `STORYCREATOR_API_KEY` |
-| [OpenAI](#openai) | Idea/planning/translation agents | `story_writter/`, `VocabularyCreatorAgent/`, `VocabularyUpdaterAgent/` | `gpt-4.1`, `gpt-4.1-mini` | `OPEN_AI_KEY` |
+| [OpenAI](#openai) | Idea/planning/translation agents | `story_writter/`, `VocabularyCreatorAgent/`, `VocabularyUpdaterAgent/` | `gpt-6-luna` (high/low reasoning) | `OPEN_AI_KEY` |
 | [ElevenLabs](#elevenlabs) | Text-to-speech audio for words and examples | `VocabularyAudioAgent/VocabularyAudioAgent.py` | `eleven_flash_v2_5` | `TEXT_TO_SPEECH_API_KEY` |
 
 StoryCreator and OpenAI are the two AI providers used today. ElevenLabs is the other
@@ -41,13 +41,17 @@ model requires changing both the server and the tuple in `StoryCreatorGetter.py`
 All OpenAI calls go through the `openai-agents` SDK. The code reads `OPEN_AI_KEY` and
 exposes it to the SDK as `OPENAI_API_KEY`.
 
-| Script | Agent | Default model | Flag to change it |
-|---|---|---|---|
-| `story_writter/StoryCreatorGetter.py` | Story idea generator (title, theme, seed, cast) | `gpt-4.1-mini` | `--idea-model` |
-| `VocabularyCreatorAgent/VocabularyCreatorAgent.py` | Word planner | `gpt-4.1` | `--planner-model` |
-| `VocabularyCreatorAgent/VocabularyCreatorAgent.py` | Content creator (translations, examples, notes) | `gpt-4.1-mini` | `--model` |
-| `VocabularyUpdaterAgent/VocabularyUpdaterAgent.py` | Portuguese word validator | `gpt-4.1` | `--validator-model` |
-| `VocabularyUpdaterAgent/VocabularyUpdaterAgent.py` | Translation agent (per language) | `gpt-4.1-mini` | `--model` |
+`gpt-6-luna` is a reasoning model, so every agent passes its effort through
+`ModelSettings(reasoning=Reasoning(effort=...))`: the planner/validator tier runs at
+`high`, while the idea/creator/translation tier runs at `low`.
+
+| Script | Agent | Default model | Reasoning | Flag to change it |
+|---|---|---|---|---|
+| `story_writter/StoryCreatorGetter.py` | Story idea generator (title, theme, seed, cast) | `gpt-6-luna` | `low` | `--idea-model` |
+| `VocabularyCreatorAgent/VocabularyCreatorAgent.py` | Word planner | `gpt-6-luna` | `high` | `--planner-model` |
+| `VocabularyCreatorAgent/VocabularyCreatorAgent.py` | Content creator (translations, examples, notes) | `gpt-6-luna` | `low` | `--model` |
+| `VocabularyUpdaterAgent/VocabularyUpdaterAgent.py` | Portuguese word validator | `gpt-6-luna` | `high` | `--validator-model` |
+| `VocabularyUpdaterAgent/VocabularyUpdaterAgent.py` | Translation agent (per language) | `gpt-6-luna` | `low` | `--model` |
 
 Notes:
 
@@ -56,9 +60,9 @@ Notes:
 - Deployment pins the models explicitly in the CronJob args, which override the script
   defaults:
   - `helm/portuguese-learning/templates/vocabulary-creator-agent-cronjob.yaml`
-    → `--planner-model gpt-4.1 --model gpt-4.1-mini`
+    → `--planner-model gpt-6-luna --model gpt-6-luna`
   - `helm/portuguese-learning/templates/vocabulary-updater-agent-cronjob.yaml`
-    → `--validator-model gpt-4.1 --model gpt-4.1-mini`
+    → `--validator-model gpt-6-luna --model gpt-6-luna`
   - `helm/portuguese-learning/templates/weekly-story-cronjob.yaml` does not pass
     `--idea-model`, so the script default applies.
 - When bumping a model, update the script default **and** the Helm CronJob args, otherwise

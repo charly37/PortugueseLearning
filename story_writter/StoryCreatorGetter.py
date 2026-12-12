@@ -630,16 +630,17 @@ def wait_for_story(
 # Story generation (POST /api/v1/stories)
 # ---------------------------------------------------------------------------
 
-def _load_agents() -> tuple[Any, Any]:
+def _load_agents() -> tuple[Any, Any, Any, Any]:
     """Import the OpenAI Agents SDK lazily so read-only modes work without it."""
     try:
-        from agents import Agent, Runner
+        from agents import Agent, ModelSettings, Runner
+        from openai.types.shared import Reasoning
     except ImportError as exc:
         raise StoryCreatorError(
             "The OpenAI Agents SDK is required for --generate. "
             "Install it with: pip install -r story_writter/requirements.txt"
         ) from exc
-    return Agent, Runner
+    return Agent, Runner, ModelSettings, Reasoning
 
 
 def _ensure_openai_key() -> None:
@@ -654,11 +655,13 @@ def _ensure_openai_key() -> None:
 
 
 def _build_idea_agent(model: str) -> Any:
-    Agent, _ = _load_agents()
+    Agent, _, ModelSettings, Reasoning = _load_agents()
     return Agent(
         name="PortugueseStoryIdeaAgent",
         instructions=IDEA_INSTRUCTIONS,
         model=model,
+        # GPT-6 "luna" is a reasoning model: idea generation uses the low tier.
+        model_settings=ModelSettings(reasoning=Reasoning(effort="low")),
     )
 
 
@@ -735,7 +738,7 @@ def generate_story_idea(
     learning_language_name: str,
 ) -> dict[str, Any]:
     """Invent a story idea for one learner pair with the OpenAI agent."""
-    _, Runner = _load_agents()
+    _, Runner, _, _ = _load_agents()
     chosen_theme = theme.strip() or random.choice(THEMES)
     protagonist = random.choice(PROTAGONISTS)
     twist = random.choice(PLOT_TWISTS)
@@ -1615,8 +1618,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--idea-model",
-        default="gpt-4.1-mini",
-        help="OpenAI model used to invent the idea (default: gpt-4.1-mini)",
+        default="gpt-6-luna",
+        help="OpenAI model used to invent the idea (default: gpt-6-luna, low reasoning)",
     )
     parser.add_argument(
         "--ai-model",

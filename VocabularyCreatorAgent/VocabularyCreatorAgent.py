@@ -7,7 +7,8 @@ import uuid
 import asyncio
 from datetime import datetime
 
-from agents import Agent, Runner, function_tool
+from agents import Agent, ModelSettings, Runner, function_tool
+from openai.types.shared import Reasoning
 from pymongo import MongoClient
 
 logging.basicConfig(
@@ -174,7 +175,7 @@ def save_all_new_challenges() -> str:
 # Agent definitions
 # ---------------------------------------------------------------------------
 
-def _build_planner_agent(model: str = "gpt-4.1") -> Agent:
+def _build_planner_agent(model: str = "gpt-6-luna") -> Agent:
     instructions = """You are a European Portuguese vocabulary curriculum designer.
 Your job is to propose a list of new Portuguese words to add to a vocabulary learning
 application aimed at beginner-to-intermediate learners.
@@ -204,10 +205,12 @@ Rules:
         instructions=instructions,
         tools=[get_existing_vocabulary],
         model=model,
+        # GPT-6 "luna" is a reasoning model: planning needs the high tier.
+        model_settings=ModelSettings(reasoning=Reasoning(effort="high")),
     )
 
 
-def _build_creator_agent(model: str = "gpt-4.1-mini") -> Agent:
+def _build_creator_agent(model: str = "gpt-6-luna") -> Agent:
     instructions = """You are a bilingual Portuguese/French/English content creator for a
 vocabulary learning application.  You will receive a JSON array of Portuguese words to add.
 For each word you must create a complete, high-quality vocabulary entry.
@@ -236,6 +239,8 @@ Content guidelines:
         instructions=instructions,
         tools=[log_creation, add_new_challenge, save_all_new_challenges],
         model=model,
+        # Bulk content creation is the cheaper tier: keep reasoning at low.
+        model_settings=ModelSettings(reasoning=Reasoning(effort="low")),
     )
 
 
@@ -246,8 +251,8 @@ Content guidelines:
 async def _run_agent(
     count: int,
     theme: str,
-    model: str = "gpt-4.1-mini",
-    planner_model: str = "gpt-4.1",
+    model: str = "gpt-6-luna",
+    planner_model: str = "gpt-6-luna",
 ) -> None:
     global _new_challenges, _existing_words, _mongodb_uri
 
@@ -268,7 +273,7 @@ async def _run_agent(
     # ------------------------------------------------------------------
     log.info("%s", "=" * 60)
     log.info("PHASE 1: Word Planning")
-    log.info("Model: %s", planner_model)
+    log.info("Model: %s (reasoning: high)", planner_model)
     log.info("%s", "=" * 60)
 
     planner_prompt = f"Propose {count} new Portuguese vocabulary word(s)"
@@ -290,7 +295,7 @@ async def _run_agent(
     # ------------------------------------------------------------------
     log.info("%s", "=" * 60)
     log.info("PHASE 2: Content Creation")
-    log.info("Model: %s", model)
+    log.info("Model: %s (reasoning: low)", model)
     log.info("%s", "=" * 60)
 
     creator = _build_creator_agent(model)
@@ -328,14 +333,14 @@ def main() -> None:
     parser.add_argument(
         "--model",
         type=str,
-        default="gpt-4.1-mini",
-        help="OpenAI model for the content creator agent (default: gpt-4.1-mini)",
+        default="gpt-6-luna",
+        help="OpenAI model for the content creator agent (default: gpt-6-luna, low reasoning)",
     )
     parser.add_argument(
         "--planner-model",
         type=str,
-        default="gpt-4.1",
-        help="OpenAI model for the word planner agent (default: gpt-4.1)",
+        default="gpt-6-luna",
+        help="OpenAI model for the word planner agent (default: gpt-6-luna, high reasoning)",
     )
     args = parser.parse_args()
 

@@ -213,7 +213,7 @@ Constraints:
 
 - A third native language is added ("the French job owns Portuguese validation" stops making sense).
 - A one-off backfill (e.g. validating 500 newly imported words) needs its own `--max-words` and timeout.
-- Validation needs a different cadence (monthly) or model than translations (weekly, `gpt-4.1-mini`).
+- Validation needs a different cadence (monthly) or model than translations (weekly, `gpt-6-luna` low reasoning).
 - Independent failure/retry is wanted — today a phase-1 crash fails the whole FR job and phase 2 never runs.
 
 **Priority:** Low — item 1 is done; do item 2 opportunistically, the CronJob split only with a third language.

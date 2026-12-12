@@ -12,7 +12,8 @@ import asyncio
 from datetime import datetime, timedelta
 from typing import Any
 
-from agents import Agent, Runner, function_tool
+from agents import Agent, ModelSettings, Runner, function_tool
+from openai.types.shared import Reasoning
 from pymongo import MongoClient, UpdateOne
 
 logging.basicConfig(
@@ -432,7 +433,7 @@ def clear_quality_flags(challenge_ids_json: str) -> str:
 # Agent definitions
 # ---------------------------------------------------------------------------
 
-def _build_validator_agent(model: str = "gpt-4.1") -> Agent:
+def _build_validator_agent(model: str = "gpt-6-luna") -> Agent:
     instructions = """You are a European Portuguese language expert and data quality auditor.
 Your ONLY job is to review the Portuguese words in a vocabulary dataset and correct those
 that are unsuitable for a typing lesson. You are NOT responsible for translations.
@@ -465,10 +466,12 @@ Rules:
         instructions=instructions,
         tools=[get_pending_challenges, apply_portuguese_corrections, save_all_changes],
         model=model,
+        # GPT-6 "luna" is a reasoning model: validation needs the high tier.
+        model_settings=ModelSettings(reasoning=Reasoning(effort="high")),
     )
 
 
-def _build_translation_agent(language: str, model: str = "gpt-4.1-mini") -> Agent:
+def _build_translation_agent(language: str, model: str = "gpt-6-luna") -> Agent:
     lang_name = "French" if language == "fr" else "English"
     instructions = f"""You are a {lang_name} translation specialist for European Portuguese vocabulary.
 Your job is to review and improve the {lang_name} translations for a set of vocabulary
@@ -507,6 +510,8 @@ Guidelines:
         instructions=instructions,
         tools=[get_pending_challenges, update_translation, save_all_changes, clear_quality_flags],
         model=model,
+        # Translations are the cheaper tier: low reasoning keeps latency/cost down.
+        model_settings=ModelSettings(reasoning=Reasoning(effort="low")),
     )
 
 
@@ -518,8 +523,8 @@ async def _run_agent(
     max_words: int,
     language: str,
     months: int,
-    model: str = "gpt-4.1-mini",
-    validator_model: str = "gpt-4.1",
+    model: str = "gpt-6-luna",
+    validator_model: str = "gpt-6-luna",
     skip_validator: bool = False,
     dry_run: bool = False,
 ) -> None:
@@ -553,7 +558,7 @@ async def _run_agent(
     else:
         log.info("%s", "=" * 60)
         log.info("PHASE 1: Portuguese Word Validation")
-        log.info("Model: %s", validator_model)
+        log.info("Model: %s (reasoning: high)", validator_model)
         log.info("%s", "=" * 60)
         validator = _build_validator_agent(validator_model)
         validator_result = await Runner.run(
@@ -569,7 +574,7 @@ async def _run_agent(
     # ------------------------------------------------------------------
     log.info("%s", "=" * 60)
     log.info("PHASE 2: Translation Updates")
-    log.info("Model: %s", model)
+    log.info("Model: %s (reasoning: low)", model)
     log.info("%s", "=" * 60)
     translator = _build_translation_agent(language, model)
     translation_result = await Runner.run(
@@ -615,14 +620,14 @@ def main() -> None:
     parser.add_argument(
         "--model",
         type=str,
-        default="gpt-4.1-mini",
-        help="OpenAI model for the translation agent (default: gpt-4.1-mini)",
+        default="gpt-6-luna",
+        help="OpenAI model for the translation agent (default: gpt-6-luna, low reasoning)",
     )
     parser.add_argument(
         "--validator-model",
         type=str,
-        default="gpt-4.1",
-        help="OpenAI model for the Portuguese word validator agent (default: gpt-4.1)",
+        default="gpt-6-luna",
+        help="OpenAI model for the Portuguese word validator agent (default: gpt-6-luna, high reasoning)",
     )
     parser.add_argument(
         "--skip-validator",
