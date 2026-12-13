@@ -1,0 +1,70 @@
+{
+  "fr": {
+    "level": "A1",
+    "topic": {
+      "slug": "ser-vs-estar",
+      "title_pt": "Ser e estar",
+      "title_native": "Être : ser ou estar"
+    },
+    "summary": "Apprenez à choisir entre ser et estar grâce à des exemples de tous les jours.",
+    "sections": [
+      {
+        "heading_pt": "Ser: características permanentes",
+        "heading_native": "Ser : les caractéristiques durables",
+        "body_native": "Utilisez ser pour l'identité, l'origine et les traits qui ne changent pas.",
+        "examples": [
+          { "pt": "Eu sou português.", "native": "Je suis portugais.", "note": "" },
+          { "pt": "Ela é professora.", "native": "Elle est professeure.", "note": "" }
+        ]
+      },
+      {
+        "heading_pt": "Estar: estados temporários",
+        "heading_native": "Estar : les états temporaires",
+        "body_native": "Utilisez estar pour un état passager, une humeur ou un lieu.",
+        "examples": [
+          { "pt": "Estou cansado hoje.", "native": "Je suis fatigué aujourd'hui.", "note": "" },
+          { "pt": "O gato está na cozinha.", "native": "Le chat est dans la cuisine.", "note": "" }
+        ]
+      }
+    ],
+    "keyPoints": [
+      "Ser décrit ce qui est durable : identité, origine, profession.",
+      "Estar décrit un état passager ou une position.",
+      "Les deux verbes se conjuguent au présent : sou, és, é / estou, estás, está."
+    ]
+  },
+  "en": {
+    "level": "A1",
+    "topic": {
+      "slug": "ser-vs-estar",
+      "title_pt": "Ser e estar",
+      "title_native": "To be: ser or estar"
+    },
+    "summary": "Learn when to use ser and estar with simple everyday examples.",
+    "sections": [
+      {
+        "heading_pt": "Ser: permanent characteristics",
+        "heading_native": "Ser: lasting characteristics",
+        "body_native": "Use ser for identity, origin and traits that do not change.",
+        "examples": [
+          { "pt": "Eu sou português.", "native": "I am Portuguese.", "note": "" },
+          { "pt": "Ela é professora.", "native": "She is a teacher.", "note": "" }
+        ]
+      },
+      {
+        "heading_pt": "Estar: temporary states",
+        "heading_native": "Estar: temporary states",
+        "body_native": "Use estar for a passing state, a mood or a location.",
+        "examples": [
+          { "pt": "Estou cansado hoje.", "native": "I am tired today.", "note": "" },
+          { "pt": "O gato está na cozinha.", "native": "The cat is in the kitchen.", "note": "" }
+        ]
+      }
+    ],
+    "keyPoints": [
+      "Ser describes what is lasting: identity, origin, profession.",
+      "Estar describes a temporary state or a position.",
+      "Present forms: sou, és, é / estou, estás, está."
+    ]
+  }
+}

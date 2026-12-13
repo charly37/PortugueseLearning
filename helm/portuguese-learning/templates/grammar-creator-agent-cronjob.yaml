@@ -1,0 +1,50 @@
+{{- $root := . -}}
+{{- range $lang, $cfg := .Values.grammarCreatorAgent.languages }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $root.Release.Name }}-grammar-creator-agent-{{ $lang }}
+  namespace: {{ $root.Values.namespace }}
+  labels:
+    {{- include "portuguese-learning.labels" $root | nindent 4 }}
+spec:
+  schedule: {{ $cfg.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ $root.Values.grammarCreatorAgent.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $root.Values.grammarCreatorAgent.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: portuguese-learning-grammar-creator-agent
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: grammar-creator-agent
+              image: "{{ $root.Values.image.analytics.repository }}:{{ $root.Values.image.analytics.tag }}"
+              imagePullPolicy: {{ $root.Values.image.analytics.pullPolicy }}
+              command:
+                - python
+                - GrammarCreatorAgent.py
+                - --language
+                - {{ $lang | quote }}
+                - --planner-model
+                - gpt-6-luna
+                - --model
+                - gpt-6-luna
+              env:
+                - name: MONGODB_URI
+                  valueFrom:
+                    secretKeyRef:
+                      name: portuguese-learning-secrets
+                      key: mongodb-uri
+                - name: OPEN_AI_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: portuguese-learning-secrets
+                      key: open-ai-key-grammar-creator
+              resources:
+                {{- toYaml $root.Values.resources.grammarCreatorAgent | nindent 16 }}
+{{- end }}

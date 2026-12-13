@@ -14,6 +14,7 @@ import authRoutes from './routes/auth';
 import challengeRoutes from './routes/challenge';
 import weeklyChallengeRoutes from './routes/weeklyChallenge';
 import weeklyStoryRoutes from './routes/weeklyStory';
+import grammarLessonRoutes from './routes/grammarLessons';
 import podcastRoutes from './routes/podcasts';
 import { metricsHandler } from './routes/metrics';
 
@@ -72,6 +73,9 @@ app.use('/api/weekly-challenge', weeklyChallengeRoutes);
 
 // Weekly story routes
 app.use('/api/weekly-story', weeklyStoryRoutes);
+
+// Public weekly grammar lessons (no auth): one global lesson per week/language
+app.use('/api/grammar-lessons', grammarLessonRoutes);
 
 // Public podcast routes (no auth): same episodes as the RSS feed
 app.use('/api/podcasts', podcastRoutes);

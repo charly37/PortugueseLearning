@@ -4,14 +4,14 @@ Single entry point for every third-party service and AI model this project depen
 Use it to review providers periodically and to know exactly where a model or API has to
 be changed.
 
-**Last reviewed:** 2026-11-03
+**Last reviewed:** 2026-12-13
 
 ## Summary
 
 | Provider | Used for | Where | Current models | Credential |
 |---|---|---|---|---|
 | [StoryCreator](#storycreator-bilingualstorynet) (`bilingualstory.net`) | Writes the weekly bilingual story | `story_writter/StoryCreatorGetter.py` | Server-side model, selectable per request (see below) | `STORYCREATOR_API_KEY` |
-| [OpenAI](#openai) | Idea/planning/translation agents | `story_writter/`, `VocabularyCreatorAgent/`, `VocabularyUpdaterAgent/` | `gpt-6-luna` (high/low reasoning) | `OPEN_AI_KEY` |
+| [OpenAI](#openai) | Idea/planning/translation agents | `story_writter/`, `VocabularyCreatorAgent/`, `VocabularyUpdaterAgent/`, `GrammarCreatorAgent/` | `gpt-6-luna` (high/low reasoning) | `OPEN_AI_KEY` |
 | [ElevenLabs](#elevenlabs) | Text-to-speech audio for words and examples | `VocabularyAudioAgent/VocabularyAudioAgent.py` | `eleven_flash_v2_5` | `TEXT_TO_SPEECH_API_KEY` |
 
 StoryCreator and OpenAI are the two AI providers used today. ElevenLabs is the other
@@ -52,6 +52,8 @@ exposes it to the SDK as `OPENAI_API_KEY`.
 | `VocabularyCreatorAgent/VocabularyCreatorAgent.py` | Content creator (translations, examples, notes) | `gpt-6-luna` | `low` | `--model` |
 | `VocabularyUpdaterAgent/VocabularyUpdaterAgent.py` | Portuguese word validator | `gpt-6-luna` | `high` | `--validator-model` |
 | `VocabularyUpdaterAgent/VocabularyUpdaterAgent.py` | Translation agent (per language) | `gpt-6-luna` | `low` | `--model` |
+| `GrammarCreatorAgent/GrammarCreatorAgent.py` | Grammar planner (next topic + lesson outline) | `gpt-6-luna` | `high` | `--planner-model` |
+| `GrammarCreatorAgent/GrammarCreatorAgent.py` | Grammar lesson writer (sections, examples, key points) | `gpt-6-luna` | `low` | `--model` |
 
 Notes:
 
@@ -63,6 +65,8 @@ Notes:
     → `--planner-model gpt-6-luna --model gpt-6-luna`
   - `helm/portuguese-learning/templates/vocabulary-updater-agent-cronjob.yaml`
     → `--validator-model gpt-6-luna --model gpt-6-luna`
+  - `helm/portuguese-learning/templates/grammar-creator-agent-cronjob.yaml`
+    → `--planner-model gpt-6-luna --model gpt-6-luna`
   - `helm/portuguese-learning/templates/weekly-story-cronjob.yaml` does not pass
     `--idea-model`, so the script default applies.
 - When bumping a model, update the script default **and** the Helm CronJob args, otherwise

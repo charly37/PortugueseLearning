@@ -217,3 +217,21 @@ Constraints:
 - Independent failure/retry is wanted — today a phase-1 crash fails the whole FR job and phase 2 never runs.
 
 **Priority:** Low — item 1 is done; do item 2 opportunistically, the CronJob split only with a third language.
+
+## Grammar lessons — phase 2 (client + exercises)
+
+**Status:** Phase 1 backend is implemented (2026-12): `GrammarCreatorAgent` writes one
+`grammar_lessons` document per `(weekStart, language)` and the public
+`GET /api/grammar-lessons/current` route serves it. See
+[GRAMMAR_LESSONS.md](GRAMMAR_LESSONS.md).
+
+Remaining work:
+
+- Client page and navigation entry (React Router route + `src/locales/{en,fr}.json` copy).
+- Exercises/quizzes with progress tracking (add `exercises` to the lesson document and a
+  per-user attempt collection).
+- Optional TTS for the example sentences, and publishing grammar episodes to the existing
+  podcast feed with a distinct episode title (the `vocabulary` feed slug stays unchanged).
+
+**Priority:** Medium — the corpus grows weekly, so the UI should land before the syllabus
+backlog becomes the product.

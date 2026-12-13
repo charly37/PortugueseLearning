@@ -1,0 +1,3 @@
+# pymongo is installed by the shared analytics base image (pythonDockerBaseImage).
+# openai-agents brings in the Agents SDK used to drive the planner and writer.
+openai-agents>=0.21.1

@@ -145,6 +145,66 @@ async function seedWeeklyStories(uri) {
   console.log('  [weekly-story] seeded 2 template(s)');
 }
 
+/**
+ * Seeds the public grammar-lesson API: one lesson for the current week per
+ * language, plus a fixed older week so /api/grammar-lessons/:week is testable.
+ */
+async function seedGrammarLessons(uri) {
+  const fixturePath = path.join(__dirname, 'fixtures', 'grammar', 'lessons.json');
+  if (!fs.existsSync(fixturePath)) {
+    console.warn('WARN: grammar lesson fixture not found, skipping');
+    return;
+  }
+  const lessons = JSON.parse(fs.readFileSync(fixturePath, 'utf-8'));
+
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setUTCHours(0, 0, 0, 0);
+  const day = weekStart.getUTCDay();
+  weekStart.setUTCDate(weekStart.getUTCDate() + (day === 0 ? -6 : 1 - day));
+  const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 3600 * 1000);
+
+  const client = new MongoClient(uri);
+  await client.connect();
+  const col = client.db().collection('grammar_lessons');
+
+  let seeded = 0;
+  for (const [language, lesson] of Object.entries(lessons)) {
+    await col.replaceOne(
+      { weekStart, language },
+      {
+        ...lesson,
+        weekStart,
+        weekEnd,
+        language,
+        status: 'published',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      { upsert: true }
+    );
+    seeded += 1;
+  }
+
+  const oldWeekStart = new Date('2026-01-05T00:00:00.000Z');
+  await col.replaceOne(
+    { weekStart: oldWeekStart, language: 'fr' },
+    {
+      ...lessons.fr,
+      weekStart: oldWeekStart,
+      weekEnd: new Date(oldWeekStart.getTime() + 7 * 24 * 3600 * 1000),
+      language: 'fr',
+      status: 'published',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    { upsert: true }
+  );
+
+  await client.close();
+  console.log(`  [grammar-lessons] seeded ${seeded + 1} lesson(s)`);
+}
+
 async function startMongo() {
   console.log('Starting MongoDB Memory Server...');
   
@@ -181,6 +241,7 @@ ${audioEnv}`;
   await seedChallenges(uri);
   await seedPodcastLessons(uri);
   await seedWeeklyStories(uri);
+  await seedGrammarLessons(uri);
   console.log('Challenge seed complete');
 
   // Signal to run-tests.sh that seeding is done and tests can safely start

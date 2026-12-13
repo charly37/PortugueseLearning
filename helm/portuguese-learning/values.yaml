@@ -133,6 +133,13 @@ resources:
     limits:
       memory: "256Mi"
       cpu: "200m"
+  grammarCreatorAgent:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
   vocabularyAudioAgent:
     requests:
       memory: "128Mi"
@@ -216,6 +223,19 @@ vocabularyUpdaterAgent:
 # Runs every Friday at 7 AM 
 vocabularyCreatorAgent:
   schedule: "0 7 * * 5"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+
+# One CronJob per learner language, Monday morning. Writes one lesson per
+# {weekStart, language} into `grammar_lessons`; a re-run without --force never
+# overwrites an existing week, so the schedule can safely repeat.
+# Requires the `open-ai-key-grammar-creator` key in portuguese-learning-secrets.
+grammarCreatorAgent:
+  languages:
+    fr:
+      schedule: "30 6 * * 1"
+    en:
+      schedule: "30 7 * * 1"
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
 

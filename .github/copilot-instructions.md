@@ -9,6 +9,7 @@ This project follows a **lean README + detailed docs** pattern:
   - `SETUP.md` - Installation, environment setup, MongoDB Atlas, scripts
   - `design.md` - Architecture, features, project structure
   - `TESTING.md` - Playwright setup, test patterns
+  - `GRAMMAR_LESSONS.md` - Weekly grammar lesson agent, collections, public API
   - `DEPLOYMENT.md` - Docker, CI/CD, deployment scripts
   - `AUTHENTICATION_SETUP.md` - User auth implementation
   - `PROVIDERS.md` - External providers, AI models in use, and where to update them
