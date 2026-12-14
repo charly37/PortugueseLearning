@@ -16,6 +16,7 @@ import ChallengeStatsPage from './components/ChallengeStatsPage';
 import FlashcardLearnPage from './components/FlashcardLearnPage';
 import WeeklyChallengePage from './components/WeeklyChallengePage';
 import WeeklyStoryPage from './components/WeeklyStoryPage';
+import GrammarLessonPage from './components/GrammarLessonPage';
 import PodcastsPage from './components/PodcastsPage';
 
 const theme = createTheme({
@@ -267,6 +268,7 @@ const AppContent: React.FC = () => {
               onViewIdiomStats={() => navigate('/idiom-stats')}
               onWeeklyChallenge={() => navigate('/weekly-challenge')}
               onWeeklyStory={() => navigate('/weekly-story')}
+              onGrammarLesson={() => navigate('/grammar-lesson')}
               onPodcasts={() => navigate('/podcasts')}
             />
           } />
@@ -335,6 +337,8 @@ const AppContent: React.FC = () => {
             />
           } />
           <Route path="/weekly-story" element={<WeeklyStoryPage user={user} onCreateGuest={handleCreateGuest} onBackHome={() => navigate('/')} />} />
+          {/* Public weekly grammar lesson (no account needed) */}
+          <Route path="/grammar-lesson" element={<GrammarLessonPage onBackHome={() => navigate('/')} />} />
           {/* Public podcast page: same free episodes as the RSS feed */}
           <Route path="/podcasts" element={<PodcastsPage />} />
           {/* Catch-all: redirect unknown paths to home */}

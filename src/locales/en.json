@@ -144,6 +144,15 @@
     }
   },
 
+  "grammarLesson": {
+    "title": "Grammar Lesson of the Week",
+    "landingDescription": "Learn this week's European Portuguese grammar point with clear explanations and examples.",
+    "openButton": "Read Lesson",
+    "notFound": "No grammar lesson has been published for this week yet. Check back soon!",
+    "error": "Failed to load this week's grammar lesson. Please try again.",
+    "keyPoints": "Key takeaways"
+  },
+
   "podcasts": {
     "title": "Weekly Podcast",
     "description": "Listen to our weekly European Portuguese lessons, free for everyone. Stream each episode in your browser or download the MP3.",

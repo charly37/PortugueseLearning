@@ -218,20 +218,20 @@ Constraints:
 
 **Priority:** Low — item 1 is done; do item 2 opportunistically, the CronJob split only with a third language.
 
-## Grammar lessons — phase 2 (client + exercises)
+## Grammar lessons — phase 2 (exercises + audio)
 
-**Status:** Phase 1 backend is implemented (2026-12): `GrammarCreatorAgent` writes one
-`grammar_lessons` document per `(weekStart, language)` and the public
-`GET /api/grammar-lessons/current` route serves it. See
+**Status:** Backend and read-only UI are implemented (2026-12): `GrammarCreatorAgent` writes
+one `grammar_lessons` document per `(weekStart, language)`, the public
+`GET /api/grammar-lessons/current` route serves it, the landing page shows a card after the
+weekly vocabulary challenge, and `/grammar-lesson` renders the lesson. See
 [GRAMMAR_LESSONS.md](GRAMMAR_LESSONS.md).
 
 Remaining work:
 
-- Client page and navigation entry (React Router route + `src/locales/{en,fr}.json` copy).
 - Exercises/quizzes with progress tracking (add `exercises` to the lesson document and a
   per-user attempt collection).
 - Optional TTS for the example sentences, and publishing grammar episodes to the existing
   podcast feed with a distinct episode title (the `vocabulary` feed slug stays unchanged).
 
-**Priority:** Medium — the corpus grows weekly, so the UI should land before the syllabus
-backlog becomes the product.
+**Priority:** Medium — the lesson is readable weekly, so exercises are the next engagement
+step.

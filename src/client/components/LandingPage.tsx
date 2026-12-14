@@ -8,6 +8,7 @@ import StyleIcon from '@mui/icons-material/Style';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import PodcastsIcon from '@mui/icons-material/Podcasts';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import { useTranslation } from 'react-i18next';
 
 interface User {
@@ -33,6 +34,12 @@ interface StorySummary {
   level: string;
 }
 
+interface GrammarSummary {
+  title_pt: string;
+  title_native: string;
+  level: string;
+}
+
 interface LandingPageProps {
   user: User | null;
   onWordChallenge: () => void;
@@ -48,6 +55,7 @@ interface LandingPageProps {
   onViewIdiomStats: () => void;
   onWeeklyChallenge: () => void;
   onWeeklyStory: () => void;
+  onGrammarLesson: () => void;
   onPodcasts: () => void;
 }
 
@@ -64,11 +72,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
   onViewIdiomStats,
   onWeeklyChallenge,
   onWeeklyStory,
+  onGrammarLesson,
   onPodcasts,
 }) => {
   const { t, i18n } = useTranslation();
   const [weeklySummary, setWeeklySummary] = useState<WeeklySummary | null>(null);
   const [storySummary, setStorySummary] = useState<StorySummary | null>(null);
+  const [grammarSummary, setGrammarSummary] = useState<GrammarSummary | null>(null);
 
   // Fetch weekly challenge progress for logged-in non-guest users
   useEffect(() => {
@@ -119,6 +129,30 @@ const LandingPage: React.FC<LandingPageProps> = ({
       setSelectedLanguage(user.preferredLanguage);
     }
   }, [user?.preferredLanguage]);
+
+  // Fetch this week's grammar lesson preview (public, no account needed)
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/grammar-lessons/current?language=${selectedLanguage}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (!cancelled && data?.lesson) {
+          setGrammarSummary({
+            title_pt: data.lesson.topic?.title_pt ?? '',
+            title_native: data.lesson.topic?.title_native ?? '',
+            level: data.lesson.level ?? '',
+          });
+        } else if (!cancelled) {
+          setGrammarSummary(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setGrammarSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedLanguage]);
 
   const handleLanguageChange = async (_: React.MouseEvent<HTMLElement>, newLanguage: 'fr' | 'en' | null) => {
     if (!newLanguage) return;
@@ -440,6 +474,64 @@ const LandingPage: React.FC<LandingPageProps> = ({
                     startIcon={<EmojiEventsIcon />}
                   >
                     {t('weeklyChallenge.viewProgress')}
+                  </Button>
+                </Box>
+              </Paper>
+            </Grid>
+
+            {/* Grammar Lesson of the Week card — below the weekly vocabulary challenge */}
+            <Grid size={{ xs: 12 }}>
+              <Paper
+                elevation={2}
+                sx={{
+                  p: 4,
+                  display: 'flex',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  alignItems: { xs: 'flex-start', sm: 'center' },
+                  gap: 3,
+                  transition: 'transform 0.2s, box-shadow 0.2s',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: 4,
+                  },
+                  borderLeft: '4px solid #0d9488',
+                }}
+              >
+                <MenuBookIcon sx={{ fontSize: 48, color: '#0d9488', flexShrink: 0 }} />
+
+                <Box sx={{ flexGrow: 1, textAlign: 'left' }}>
+                  <Typography variant="h5" gutterBottom sx={{ fontWeight: 600 }}>
+                    {t('grammarLesson.title')}
+                  </Typography>
+                  {grammarSummary ? (
+                    <>
+                      <Typography variant="body2" color="text.secondary">
+                        {grammarSummary.title_pt}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                        {grammarSummary.title_native}
+                      </Typography>
+                    </>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      {t('grammarLesson.landingDescription')}
+                    </Typography>
+                  )}
+                </Box>
+
+                <Box sx={{ flexShrink: 0 }}>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    onClick={onGrammarLesson}
+                    sx={{
+                      bgcolor: '#0d9488',
+                      '&:hover': { bgcolor: '#0f766e' },
+                      minWidth: 160,
+                    }}
+                    startIcon={<MenuBookIcon />}
+                  >
+                    {t('grammarLesson.openButton')}
                   </Button>
                 </Box>
               </Paper>

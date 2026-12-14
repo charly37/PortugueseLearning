@@ -1,10 +1,10 @@
 # Weekly Grammar Lessons
 
-Backend-only pipeline that writes one European Portuguese grammar lesson per week per
-learner language (`fr`, `en`) into MongoDB, and serves it through a public read-only API.
+Backend pipeline that writes one European Portuguese grammar lesson per week per learner
+language (`fr`, `en`) into MongoDB, plus the public UI that displays it at `/grammar-lesson`.
 
-Phase 1 scope: **explanations and examples only**. No exercises, no audio, no UI page.
-The client and quiz surface are phase 2.
+Content scope: **explanations and examples only** — no exercises and no audio. Quizzes and
+audio generation are still phase 2.
 
 | | |
 |---|---|
@@ -12,6 +12,7 @@ The client and quiz surface are phase 2.
 | CronJob | `helm/portuguese-learning/templates/grammar-creator-agent-cronjob.yaml` (one per language, Monday) |
 | Collections | `grammar_lessons` (content), `grammar_syllabus` (ordered topic list) |
 | API | `GET /api/grammar-lessons/current`, `GET /api/grammar-lessons/:week` (public) |
+| UI | `/grammar-lesson` (`src/client/components/GrammarLessonPage.tsx`) + landing page card |
 | Provider | OpenAI via `openai-agents` (`docs/PROVIDERS.md`) |
 | Secret | `open-ai-key-grammar-creator` in `portuguese-learning-secrets` |
 
@@ -104,6 +105,18 @@ Response shape:
 `404 { "error": "..." }` when no lesson exists; both routes send
 `Cache-Control: public, max-age=300`.
 
+## UI
+
+- **Landing page card** — sits directly below the weekly vocabulary challenge card. It
+  previews this week's topic (`title_pt` / `title_native`) by fetching
+  `/api/grammar-lessons/current?language=<selected language>` and links to `/grammar-lesson`.
+- **Lesson page** (`/grammar-lesson`) — public, no account or guest needed. Reads the same
+  endpoint using the active UI language and renders the level badge, week range, summary,
+  numbered sections (Portuguese heading, native heading, explanation, examples with `note`),
+  and the key takeaways card.
+- Copy lives under `grammarLesson` in `src/locales/{en,fr}.json`; the API already returns
+  native-language text, so only the chrome is translated.
+
 ## Running It
 
 ```bash
@@ -158,12 +171,12 @@ python3 GrammarCreatorAgent/test_grammar_creator_agent.py
 ```
 
 The Python tests need neither `pymongo` nor `openai-agents`: the SDK is imported lazily and
-MongoDB is replaced by small in-memory fakes. The Playwright spec reads the fixtures seeded
-by `tests/start-mongo.js` (`tests/fixtures/grammar/lessons.json`).
+MongoDB is replaced by small in-memory fakes. The Playwright spec covers both the API and
+the UI (landing card + `/grammar-lesson`, English and French) against the fixtures seeded by
+`tests/start-mongo.js` (`tests/fixtures/grammar/lessons.json`).
 
 ## Not Included (Phase 2)
 
-- Client page and navigation entry.
 - Exercises/quizzes and progress tracking (the lesson schema leaves room for an
   `exercises` array).
 - Audio generation for example sentences.

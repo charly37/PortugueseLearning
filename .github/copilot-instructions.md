@@ -99,6 +99,7 @@ Key routes:
 - `/idiom-challenge`, `/idiom-learn`
 - `/word-stats`, `/verb-stats`, `/idiom-stats`
 - `/weekly-challenge`, `/weekly-story`
+- `/grammar-lesson` — public weekly grammar lesson (same content as `/api/grammar-lessons/current`)
 - `/podcasts` — public episode list (same episodes as the RSS feed, no login)
 - `*` → redirects to `/`
 
